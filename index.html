@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materiales Moreno</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f5;font-family:Arial,sans-serif;color:#252525}
+header{background:#252525;color:white;text-align:center;padding:28px 15px;border-bottom:6px solid #ff7900}
+h1{margin:0;font-size:28px}
+header p{color:#ffad60}
+main{max-width:850px;margin:auto;padding:15px}
+section{background:white;padding:16px;margin-bottom:15px;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{color:#c45500}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin:6px 0 12px}
+.producto{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.producto input{width:85px;margin:0}
+button{width:100%;background:#168a49;color:white;border:0;border-radius:10px;padding:17px;font-size:18px;font-weight:bold}
+footer{text-align:center;background:#252525;color:white;padding:22px}
+.aviso{background:#fff1df;padding:14px;border-radius:8px}
+label{font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>MATERIALES MORENO</h1>
+<p>Materiales para construcción</p>
+Entrega a domicilio
+</header>
+<main>
+<section>
+<h2>Solicita tu cotización</h2>
+<p>Selecciona tus materiales y cantidades.</p>
+<div class="aviso">Precios y disponibilidad sujetos a cotización.</div>
+</section>
+<section>
+<h2>Datos del cliente</h2>
+<label for="nombre">Nombre</label>
+<input id="nombre" placeholder="Tu nombre">
+<label for="direccion">Dirección de entrega</label>
+<textarea id="direccion" placeholder="Calle, número, colonia y localidad"></textarea>
+</section>
+<section>
+<h2>Busca tus materiales</h2>
+<input id="buscar" placeholder="Buscar materiales..." oninput="filtrar()">
+</section>
+<div id="catalogo"></div>
+<section>
+<h2>Servicios adicionales</h2>
+<select id="servicio" aria-label="Servicio adicional">
+<option value="">Ninguno</option>
+<option>Renta de retroexcavadora</option>
+<option>Acarreo de escombro</option>
+<option>Entrega de materiales</option>
+</select>
+<label for="notas">Indicaciones adicionales</label>
+<textarea id="notas" placeholder="Medidas, marcas u otros materiales"></textarea>
+<p id="resumen">Materiales seleccionados: 0</p>
+<button onclick="enviar()">Solicitar cotización por WhatsApp</button>
+</section>
+</main>
+<footer>
+Materiales para Construcción Moreno
+<p>WhatsApp: 223 115 3121</p>
+Gracias por tu preferencia
+</footer>
+<script>
+const categorias={
+"Polvos":[
+"Cemento Cruz Azul 50 kg (bulto)",
+"Cemento Apasco 50 kg (bulto)",
+"Calidra 25 kg (bulto)",
+"Estuco Cemix 40 kg (bulto)",
+"Estuco Herefour 25 kg (bulto)",
+"Yeso Miguel Ángel (bulto)",
+"Pegazulejo Cemix PSP 20 kg (bulto)",
+"Pegazulejo Cemix normal 20 kg (bulto)",
+"Marmolina (bulto)",
+"Cemento blanco (bulto)"
+],
+"Acero":[
+"Varilla 3/8 (pieza)",
+"Varilla 1/2 (pieza)",
+"Varilla 5/8 (pieza)",
+"Varilla 3/4 (pieza)",
+"Armex 10x15 (pieza)",
+"Armex 10x20 (pieza)",
+"Armex 10x10 (pieza)",
+"Malla electrosoldada 6/10/10 (rollo)",
+"Malla electrosoldada 10/10/10/10 (rollo)",
+"Alambrón (kg)",
+"Alambre recocido (kg)",
+"Varillín 1/4 (pieza)",
+"Varillín 3/16 (pieza)"
+],
+"Agregados":[
+"Arena de barranca (m³)",
+"Grava 3/4 (m³)",
+"Grava 1/2 (m³)",
+"Piedra partida (m³)",
+"Piedra de bola (m³)",
+"Tepetate (m³)",
+"Tierra de banco (m³)",
+"Cacahuatillo (m³)"
+],
+"Madera":[
+"Duela (pieza)",
+"Barrote (pieza)",
+"Polín (pieza)",
+"Tabla 15 cm (pieza)",
+"Tabla 20 cm (pieza)",
+"Tabla 25 cm (pieza)",
+"Tabla 30 cm (pieza)"
+],
+"Tubería":[
+"PVC 1 1/2 pulgadas (pieza)",
+"PVC 2 pulgadas (pieza)",
+"PVC 3 pulgadas (pieza)",
+"PVC 4 pulgadas (pieza)",
+"PVC 6 pulgadas (pieza)",
+"PVC 8 pulgadas (pieza)",
+"PPR verde 1/2 (pieza)"
+],
+"Ferretería":[
+"Clavo 2 pulgadas (kg)",
+"Clavo 2 1/2 pulgadas (kg)",
+"Clavo 3 pulgadas (kg)",
+"Clavo 4 pulgadas (kg)",
+"Clavo para concreto (kg)",
+"Disco para corte de concreto (pieza)",
+"Block (pieza)"
+]
+};
+const catalogo=document.getElementById("catalogo");
+for(const categoria in categorias){
+const seccion=document.createElement("section");
+const titulo=document.createElement("h2");
+titulo.textContent=categoria;
+seccion.appendChild(titulo);
+categorias[categoria].forEach(nombre=>{
+const fila=document.createElement("div");
+fila.className="producto";
+const texto=document.createElement("span");
+texto.textContent=nombre;
+const cantidad=document.createElement("input");
+cantidad.type="number";
+cantidad.min="0";
+cantidad.step="any";
+cantidad.placeholder="0";
+cantidad.dataset.nombre=nombre;
+cantidad.setAttribute("aria-label","Cantidad de "+nombre);
+cantidad.addEventListener("input",actualizar);
+fila.append(texto,cantidad);
+seccion.appendChild(fila);
+});
+catalogo.appendChild(seccion);
+}
+function normalizar(texto){
+return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function filtrar(){
+const busqueda=normalizar(document.getElementById("buscar").value);
+catalogo.querySelectorAll("section").forEach(seccion=>{
+let visibles=0;
+seccion.querySelectorAll(".producto").forEach(fila=>{
+const coincide=normalizar(fila.textContent).includes(busqueda);
+fila.style.display=coincide?"flex":"none";
+if(coincide)visibles++;
+});
+seccion.hidden=visibles===0;
+});
+}
+function seleccionados(){
+return Array.from(document.querySelectorAll(".producto input")).filter(input=>Number(input.value)>0);
+}
+function actualizar(){
+document.getElementById("resumen").textContent="Materiales seleccionados: "+seleccionados().length;
+}
+function enviar(){
+const nombre=document.getElementById("nombre").value.trim();
+const direccion=document.getElementById("direccion").value.trim();
+const servicio=document.getElementById("servicio").value;
+const notas=document.getElementById("notas").value.trim();
+const productos=seleccionados();
+if(!nombre||!direccion){
+alert("Escribe tu nombre y dirección de entrega.");
+return;
+}
+if(!productos.length&&!servicio&&!notas){
+alert("Selecciona algún material o servicio.");
+return;
+}
+let mensaje="SOLICITUD DE COTIZACIÓN\n";
+mensaje+="Materiales para Construcción Moreno\n\n";
+mensaje+="Cliente: "+nombre+"\n";
+mensaje+="Dirección: "+direccion+"\n\n";
+mensaje+="MATERIALES:\n";
+productos.forEach(input=>{
+mensaje+="- "+input.value+" x "+input.dataset.nombre+"\n";
+});
+if(servicio)mensaje+="\nServicio: "+servicio;
+if(notas)mensaje+="\nIndicaciones: "+notas;
+window.location.href="https://wa.me/522231153121?text="+encodeURIComponent(mensaje);
+}
+</script>
+</body>
+</html>
